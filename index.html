@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyFlow AI — Personalized 30-Day Tutoring & Study Plans</title>
+  <meta name="description" content="StudyFlow AI turns your subject, level, and goal into a 30-day Notion study plan, grades daily homework with GPT-4o, and sends weekly parent reports and risk alerts." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #f6f4ef;
+      --paper-soft: #eeeae0;
+      --card: #fcfbf8;
+      --ink: #16211c;
+      --muted: #4d5d55;
+      --pine: #1b4332;
+      --pine-dark: #112c20;
+      --sage: #dde8e1;
+      --brass: #7c6833;
+      --brass-soft: #efe9d4;
+      --rule: rgba(22, 33, 28, 0.12);
+      --radius: 22px;
+      --shadow: 0 14px 34px -18px rgba(22, 33, 28, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      max-width: 100%;
+      overflow-x: clip;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: 'Newsreader', Georgia, serif;
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      line-height: 1.13;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      width: 100%;
+      background: rgba(246, 244, 239, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 74px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.08rem;
+      color: var(--pine);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--rule);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--paper);
+      flex-shrink: 0;
+    }
+
+    .brand-avatar svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--pine);
+    }
+
+    .nav-buttons {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      white-space: nowrap;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .btn-pine {
+      background: var(--pine);
+      color: #fff;
+    }
+
+    .btn-pine:hover {
+      background: var(--pine-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: var(--card);
+      color: var(--ink);
+      border-color: var(--rule);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--pine);
+      color: var(--pine);
+    }
+
+    .btn-sm {
+      padding: 9px 16px;
+      font-size: 0.86rem;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 64px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.14fr 0.86fr;
+      gap: 52px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--brass);
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.35rem, 4.6vw, 3.85rem);
+      color: var(--ink);
+      margin-bottom: 22px;
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--pine);
+    }
+
+    .hero-lead {
+      font-size: 1.06rem;
+      color: var(--muted);
+      max-width: 530px;
+      margin-bottom: 30px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+
+    .hero-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 32px;
+      padding-top: 22px;
+      border-top: 1px solid var(--rule);
+    }
+
+    .strip-item strong {
+      display: block;
+      font-family: 'Newsreader', serif;
+      font-size: 1.55rem;
+      font-weight: 500;
+      color: var(--pine);
+      line-height: 1.1;
+    }
+
+    .strip-item span {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    /* Specimen card */
+    .specimen {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      border-radius: 28px;
+      padding: 26px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .specimen-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--rule);
+      flex-wrap: wrap;
+    }
+
+    .specimen-head h2 {
+      font-size: 1.28rem;
+    }
+
+    .specimen-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .track-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .track-tab {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .track-tab[aria-selected="true"] {
+      background: var(--pine);
+      color: #fff;
+      border-color: var(--pine);
+    }
+
+    .day-rows {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .day-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--paper);
+      border-radius: 14px;
+      font-size: 0.88rem;
+    }
+
+    .day-row .d {
+      font-weight: 700;
+      color: var(--pine);
+      margin-right: 6px;
+    }
+
+    .pill-done {
+      background: var(--sage);
+      color: var(--pine);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .pill-today {
+      background: var(--brass-soft);
+      color: #5c4b1e;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .specimen-foot {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .foot-metric {
+      background: var(--paper-soft);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .foot-metric small {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .foot-metric .num {
+      font-family: 'Newsreader', serif;
+      font-size: 1.6rem;
+      color: var(--pine);
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+
+    .foot-metric p {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* Wave divider */
+    .wave-divider {
+      display: block;
+      width: 100%;
+      height: 44px;
+      background: var(--paper);
+      color: var(--paper-soft);
+    }
+
+    .wave-divider.flip {
+      background: var(--paper-soft);
+      color: var(--paper);
+    }
+
+    /* Sections */
+    section {
+      padding: 80px 0;
+    }
+
+    .band-warm {
+      background: var(--paper-soft);
+    }
+
+    .sec-head {
+      max-width: 620px;
+      margin-bottom: 44px;
+    }
+
+    .sec-head h2 {
+      font-size: clamp(2rem, 3.4vw, 2.75rem);
+      margin-bottom: 12px;
+    }
+
+    .sec-head p {
+      color: var(--muted);
+      font-size: 1.02rem;
+    }
+
+    /* Editorial Feature Layout (Asymmetric: 1 lead + 2 columns) */
+    .feature-lead {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 32px;
+      margin-bottom: 22px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+
+    .feature-lead h3 {
+      font-size: 1.6rem;
+      margin-bottom: 10px;
+    }
+
+    .feature-lead p {
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .lead-highlights {
+      background: var(--paper);
+      border-radius: 16px;
+      padding: 20px;
+      display: grid;
+      gap: 12px;
+      font-size: 0.88rem;
+    }
+
+    .lead-highlights div {
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .lead-highlights div:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .lead-highlights strong {
+      display: block;
+      color: var(--pine);
+      font-size: 0.84rem;
+    }
+
+    .two-col-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+
+    .quiet-card {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .quiet-card .tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--brass);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .quiet-card h3 {
+      font-size: 1.35rem;
+      margin-bottom: 8px;
+    }
+
+    .quiet-card p {
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+
+    /* Rhythm + Bot */
+    .rhythm-layout {
+      display: grid;
+      grid-template-columns: 1fr 0.92fr;
+      gap: 44px;
+      align-items: start;
+    }
+
+    .rhythm-steps {
+      display: grid;
+      gap: 18px;
+    }
+
+    .rhythm-row {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .rhythm-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .num-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: var(--sage);
+      color: var(--pine);
+      font-weight: 700;
+      font-size: 0.86rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .rhythm-row h3 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .rhythm-row p {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .bot-box {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .bot-bar {
+      background: var(--pine);
+      color: #fff;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .bot-bar strong {
+      display: block;
+      font-size: 0.95rem;
+    }
+
+    .bot-bar span {
+      font-size: 0.78rem;
+      opacity: 0.82;
+    }
+
+    .bot-thread {
+      padding: 20px;
+      display: grid;
+      gap: 14px;
+      background: var(--paper);
+    }
+
+    .msg {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      border-radius: 18px;
+      padding: 14px 16px;
+      font-size: 0.88rem;
+    }
+
+    .msg strong {
+      display: block;
+      color: var(--pine);
+      margin-bottom: 4px;
+    }
+
+    .bot-menu {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .menu-pill {
+      background: var(--sage);
+      color: var(--pine);
+      text-align: center;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .menu-pill:hover,
+    .menu-pill.active {
+      background: var(--pine);
+      color: #fff;
+    }
+
+    .bot-reply {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      border-left: 3px solid var(--brass);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .bot-reply strong {
+      display: block;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+
+    /* Enrollment */
+    .enroll-layout {
+      display: grid;
+      grid-template-columns: 0.82fr 1.18fr;
+      gap: 40px;
+      align-items: start;
+    }
+
+    .enroll-note h2 {
+      font-size: 2.15rem;
+      margin-bottom: 14px;
+    }
+
+    .enroll-note p {
+      color: var(--muted);
+      font-size: 0.96rem;
+      margin-bottom: 22px;
+    }
+
+    .bullet-clean {
+      list-style: none;
+      display: grid;
+      gap: 12px;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+
+    .bullet-clean li {
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+    }
+
+    .bullet-clean span.mark {
+      color: var(--brass);
+      font-weight: 700;
+    }
+
+    .form-panel {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      border-radius: 26px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .form-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .form-top-row strong {
+      font-size: 0.98rem;
+    }
+
+    .form-frame {
+      width: 100%;
+      height: 700px;
+      border: 1px solid var(--rule);
+      border-radius: 16px;
+      background: #fff;
+      display: block;
+    }
+
+    /* FAQ */
+    .faq-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    details.faq-box {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      border-radius: 18px;
+      padding: 18px 22px;
+    }
+
+    details.faq-box summary {
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    details.faq-box summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.faq-box summary::after {
+      content: "+";
+      font-size: 1.25rem;
+      color: var(--pine);
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    details.faq-box[open] summary::after {
+      content: "−";
+    }
+
+    details.faq-box p {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--rule);
+      padding: 36px 0;
+      background: var(--card);
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .foot-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .foot-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 22px;
+    }
+
+    .foot-links a:hover {
+      color: var(--pine);
+    }
+
+    @media (max-width: 940px) {
+      .hero-grid,
+      .feature-lead,
+      .rhythm-layout,
+      .enroll-layout {
+        grid-template-columns: 1fr;
+      }
+      .two-col-cards {
+        grid-template-columns: 1fr;
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .wrap {
+        padding: 0 16px;
+      }
+      .nav-bar {
+        min-height: 64px;
+        gap: 8px;
+      }
+      .brand {
+        font-size: 0.95rem;
+        gap: 7px;
+      }
+      .brand-avatar {
+        width: 30px;
+        height: 30px;
+      }
+      .nav-buttons {
+        gap: 6px;
+      }
+      .nav-buttons .btn-outline.btn-sm {
+        display: none;
+      }
+      .btn-sm {
+        padding: 8px 13px;
+        font-size: 0.8rem;
+      }
+      .faq-grid,
+      .specimen-foot {
+        grid-template-columns: 1fr;
+      }
+      .hero {
+        padding: 36px 0 36px;
+      }
+      .hero-grid {
+        gap: 32px;
+      }
+      .hero-actions .btn {
+        width: 100%;
+      }
+      section {
+        padding: 52px 0;
+      }
+      .feature-lead,
+      .quiet-card,
+      .specimen,
+      .form-panel {
+        padding: 20px;
+        border-radius: 20px;
+      }
+      .day-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+      .form-frame {
+        height: 580px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="wrap nav-bar">
+      <a href="#" class="brand">
+        <span class="brand-avatar" aria-hidden="true">
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <rect width="120" height="120" fill="#f6f4ef" />
+            <circle cx="60" cy="60" r="54" fill="none" stroke="#e4decb" stroke-width="2" />
+            <path d="M28 42 H35 V80 H85 V42 H92 V86 H28 Z" fill="#1b4332" />
+            <path d="M35 37 Q48 39 60 47 Q72 39 85 37 V73 Q72 75 60 82 Q48 75 35 73 Z" fill="none" stroke="#1b4332" stroke-width="3.6" stroke-linejoin="round" />
+            <line x1="60" y1="47" x2="60" y2="82" stroke="#1b4332" stroke-width="3.6" />
+            <path d="M54 84 Q60 93 66 84 Z" fill="#1b4332" />
+            <path d="M22 68 C22 86, 62 74, 88 46 C100 33, 94 22, 74 26 C63 28, 55 32, 50 36 C61 27, 81 24, 86 33 C90 41, 66 64, 34 73 C25 75, 21 71, 27 59 C23 63, 22 66, 22 68 Z" fill="#7c6833" />
+            <path d="M44 74 C36 82, 42 96, 63 92 C50 92, 44 85, 49 75 Z" fill="#7c6833" />
+          </svg>
+        </span>
+        <span>StudyFlow AI</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features">Platform</a>
+        <a href="#rhythm">Study Rhythm</a>
+        <a href="#enroll">Enroll</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-buttons">
+        <a href="https://t.me/StudyFlowLearningBot" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Telegram Bot</a>
+        <a href="#enroll" class="btn btn-pine btn-sm">Start 30-Day Plan</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow">Online Tutoring · 30-Day Guided Cycle</div>
+          <h1>A calm 30-day study rhythm, <em>built</em> around your goal.</h1>
+          <p class="hero-lead">
+            Tell StudyFlow AI what you are studying, where you stand today, and what you want to reach in a month. You get a 30-day Notion syllabus, daily tasks in Telegram, GPT-4o homework feedback, and weekly progress notes for parents.
+          </p>
+          <div class="hero-actions">
+            <a href="#enroll" class="btn btn-pine">Enroll for 30 Days</a>
+            <a href="https://t.me/StudyFlowLearningBot" target="_blank" rel="noopener" class="btn btn-outline">Open @StudyFlowLearningBot</a>
+          </div>
+          <div class="hero-strip">
+            <div class="strip-item">
+              <strong>30 days</strong>
+              <span>Notion study schedule</span>
+            </div>
+            <div class="strip-item">
+              <strong>0–100</strong>
+              <span>GPT-4o rubric grading</span>
+            </div>
+            <div class="strip-item">
+              <strong>Weekly</strong>
+              <span>Parent & tutor updates</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Specimen Preview -->
+        <aside class="specimen" aria-label="Interactive 30-Day Study Track">
+          <div class="specimen-head">
+            <h2>30-Day Track Preview</h2>
+            <span class="specimen-meta" id="track-subject-label">Maths · Notion + Bot</span>
+          </div>
+
+          <div class="track-tabs" role="tablist" aria-label="Sample subject tracks">
+            <button type="button" class="track-tab" role="tab" aria-selected="true" data-track="maths">Maths</button>
+            <button type="button" class="track-tab" role="tab" aria-selected="false" data-track="physics">Physics</button>
+            <button type="button" class="track-tab" role="tab" aria-selected="false" data-track="languages">Languages</button>
+          </div>
+
+          <div class="day-rows" id="track-rows">
+            <div class="day-row">
+              <div><span class="d">Day 01</span> Diagnostic & Core Foundations</div>
+              <span class="pill-done">94 / 100</span>
+            </div>
+            <div class="day-row">
+              <div><span class="d">Day 02</span> Guided Practice & Patterns</div>
+              <span class="pill-done">91 / 100</span>
+            </div>
+            <div class="day-row">
+              <div><span class="d">Day 03</span> Applied Problem Set</div>
+              <span class="pill-today">Today's Homework</span>
+            </div>
+          </div>
+
+          <div class="specimen-foot">
+            <div class="foot-metric">
+              <small>Recent AI Score</small>
+              <div class="num" id="track-avg">92.5</div>
+              <p id="track-avg-note">Step-by-step feedback in Telegram</p>
+            </div>
+            <div class="foot-metric">
+              <small>Weekly Risk Score</small>
+              <div class="num" id="track-risk">12%</div>
+              <p id="track-risk-note">Steady pace · active this week</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <svg class="wave-divider" viewBox="0 0 1440 44" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="currentColor" d="M0,18 C320,44 640,0 980,22 C1180,35 1330,28 1440,14 L1440,44 L0,44 Z"></path>
+    </svg>
+
+    <!-- Platform Capabilities -->
+    <section id="features" class="band-warm">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>What happens behind the scenes</h2>
+          <p>Automated workflows keep a 30-day tutoring program moving without manual spreadsheets or missed check-ins.</p>
+        </div>
+
+        <div class="feature-lead">
+          <div>
+            <h3>From one registration form to a full 30-day Notion syllabus</h3>
+            <p>
+              As soon as a student enrolls, StudyFlow AI generates a structured 30-day curriculum matched to their subject, current level, and learning goal—publishing the full guide to Notion and scheduling 30 daily assignments automatically.
+            </p>
+          </div>
+          <div class="lead-highlights">
+            <div>
+              <strong>Telegram Companion (@StudyFlowLearningBot)</strong>
+              Verified phone linking, Notion plan link, Today's Homework, and progress history.
+            </div>
+            <div>
+              <strong>GPT-4o Homework Grading</strong>
+              Evaluates submitted answers against the day's rubric with a 0–100 score and feedback.
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col-cards">
+          <article class="quiet-card">
+            <span class="tag">Momentum & Nudges</span>
+            <h3>3-day inactivity check-ins</h3>
+            <p>If a student goes quiet for 3 or more days, a context-aware message in Telegram encourages one manageable next step without pressure.</p>
+          </article>
+
+          <article class="quiet-card">
+            <span class="tag">Accountability</span>
+            <h3>Monday parent digests & risk alerts</h3>
+            <p>Parents receive a weekly email summary of completed work and average scores, while tutors are notified when a student's dropout risk score rises.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <svg class="wave-divider flip" viewBox="0 0 1440 44" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="currentColor" d="M0,26 C360,4 720,42 1080,18 C1240,8 1360,16 1440,24 L1440,44 L0,44 Z"></path>
+    </svg>
+
+    <!-- Study Rhythm + Telegram Bot -->
+    <section id="rhythm">
+      <div class="wrap rhythm-layout">
+        <div>
+          <div class="sec-head" style="margin-bottom: 28px;">
+            <h2>How a student moves through the month</h2>
+            <p>Four connected steps from sign-up to weekly progress tracking.</p>
+          </div>
+
+          <div class="rhythm-steps">
+            <div class="rhythm-row">
+              <div class="num-circle">1</div>
+              <div>
+                <h3>Submit the registration form</h3>
+                <p>Enter your name, phone, subject, current level, and 30-day goal to create your student record and Notion study plan.</p>
+              </div>
+            </div>
+
+            <div class="rhythm-row">
+              <div class="num-circle">2</div>
+              <div>
+                <h3>Link your phone in @StudyFlowLearningBot</h3>
+                <p>Open the Telegram bot and share your registered phone number to access your study plan and Today's Homework link.</p>
+              </div>
+            </div>
+
+            <div class="rhythm-row">
+              <div class="num-circle">3</div>
+              <div>
+                <h3>Turn in daily homework & read feedback</h3>
+                <p>Submit your answer using your personalized homework link and receive GPT-4o scoring and explanations in Telegram.</p>
+              </div>
+            </div>
+
+            <div class="rhythm-row">
+              <div class="num-circle">4</div>
+              <div>
+                <h3>Review weekly progress every Monday</h3>
+                <p>Stay on pace with gentle reminders and weekly summaries sent to parents and tutors.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="bot-box" aria-label="Interactive Telegram Bot Preview">
+          <div class="bot-bar">
+            <div>
+              <strong>@StudyFlowLearningBot</strong>
+              <span>Student Menu & AI Grading</span>
+            </div>
+            <span style="font-size: 0.76rem; opacity: 0.85;">Telegram</span>
+          </div>
+          <div class="bot-thread">
+            <div class="msg">
+              <strong>Account Linked</strong>
+              Welcome to StudyFlow AI. Your 30-day Notion plan and daily tasks are ready. Tap a menu action to inspect:
+              <div class="bot-menu" role="group" aria-label="Bot menu options">
+                <button type="button" class="menu-pill active" data-cmd="plan">My Study Plan</button>
+                <button type="button" class="menu-pill" data-cmd="today">Today's Homework</button>
+                <button type="button" class="menu-pill" data-cmd="progress">My Progress</button>
+                <button type="button" class="menu-pill" data-cmd="history">Homework History</button>
+              </div>
+            </div>
+
+            <div class="bot-reply" id="bot-reply-box">
+              <strong>My Study Plan</strong>
+              Opens your 30-day Notion syllabus split into weekly milestones and daily practice tasks.
+            </div>
+
+            <div class="msg">
+              <strong>Homework Graded · 92 / 100</strong>
+              Clear solution and strong reasoning. Check the edge case in step two for a full-mark finish.
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <svg class="wave-divider" viewBox="0 0 1440 44" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="currentColor" d="M0,18 C320,44 640,0 980,22 C1180,35 1330,28 1440,14 L1440,44 L0,44 Z"></path>
+    </svg>
+
+    <!-- Enrollment -->
+    <section id="enroll" class="band-warm">
+      <div class="wrap enroll-layout">
+        <div class="enroll-note">
+          <h2>Start your 30-day plan</h2>
+          <p>
+            Complete the registration form below. Submissions feed directly into our tutoring database so your Notion curriculum and Telegram bot access are ready to use.
+          </p>
+          <ul class="bullet-clean">
+            <li><span class="mark">→</span><span>Custom 30-day syllabus in Notion</span></li>
+            <li><span class="mark">→</span><span>30 daily assignments with pre-filled submission links</span></li>
+            <li><span class="mark">→</span><span>Instant phone linking in @StudyFlowLearningBot</span></li>
+            <li><span class="mark">→</span><span>Optional parent email for weekly Monday reports</span></li>
+          </ul>
+        </div>
+
+        <div class="form-panel">
+          <div class="form-top-row">
+            <strong>Student Registration</strong>
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLSfTstqDTw6VMFgghFK58SJ0LsXxPVLlvXuSe_wT6YUaib9VJQ/viewform" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
+              Open Full Form in New Tab
+            </a>
+          </div>
+          <iframe
+            class="form-frame"
+            src="https://docs.google.com/forms/d/e/1FAIpQLSfTstqDTw6VMFgghFK58SJ0LsXxPVLlvXuSe_wT6YUaib9VJQ/viewform?embedded=true"
+            loading="lazy"
+            title="StudyFlow AI Student Registration Form">
+            Loading registration form…
+          </iframe>
+        </div>
+      </div>
+    </section>
+
+    <svg class="wave-divider flip" viewBox="0 0 1440 44" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="currentColor" d="M0,26 C360,4 720,42 1080,18 C1240,8 1360,16 1440,24 L1440,44 L0,44 Z"></path>
+    </svg>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>Questions & answers</h2>
+          <p>Key details on plans, Telegram linking, homework grading, and weekly reports.</p>
+        </div>
+
+        <div class="faq-grid">
+          <details class="faq-box" open>
+            <summary>How is the 30-day plan created?</summary>
+            <p>After registration, AI generates a 30-day study sequence tailored to your subject, level, and goal, publishes it in Notion, and schedules 30 daily assignments.</p>
+          </details>
+
+          <details class="faq-box">
+            <summary>How do I connect my Telegram account?</summary>
+            <p>Open <b>@StudyFlowLearningBot</b>, select account linking, and share your phone number so the bot can match your registration profile.</p>
+          </details>
+
+          <details class="faq-box">
+            <summary>How does homework grading work?</summary>
+            <p>Open Today's Homework in the bot, submit your answer through the pre-filled form, and receive your 0–100 score and feedback in Telegram.</p>
+          </details>
+
+          <details class="faq-box">
+            <summary>How do parents and tutors track progress?</summary>
+            <p>Every Monday, parents receive a weekly progress email and tutors receive an alert if a student's risk score increases.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-bar">
+      <div>
+        <strong style="color: var(--ink);">StudyFlow AI</strong> · Online Tutoring Platform<br />
+        <span>30-day Notion plans · @StudyFlowLearningBot · Weekly progress & risk reporting</span>
+      </div>
+      <div class="foot-links">
+        <a href="#features">Platform</a>
+        <a href="#rhythm">Study Rhythm</a>
+        <a href="#enroll">Enroll</a>
+        <a href="#faq">FAQ</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const tracks = {
+        maths: {
+          label: "Maths · Notion + Bot",
+          rows: [
+            { day: "Day 01", title: "Diagnostic & Core Foundations", badge: "94 / 100", done: true },
+            { day: "Day 02", title: "Guided Practice & Patterns", badge: "91 / 100", done: true },
+            { day: "Day 03", title: "Applied Problem Set", badge: "Today's Homework", done: false }
+          ],
+          avg: "92.5",
+          avgNote: "Step-by-step feedback in Telegram",
+          risk: "12%",
+          riskNote: "Steady pace · active this week"
+        },
+        physics: {
+          label: "Physics · Notion + Bot",
+          rows: [
+            { day: "Day 01", title: "Kinematics & Units Check", badge: "89 / 100", done: true },
+            { day: "Day 02", title: "Forces & Free-Body Diagrams", badge: "93 / 100", done: true },
+            { day: "Day 03", title: "Momentum Practice Task", badge: "Today's Homework", done: false }
+          ],
+          avg: "91.0",
+          avgNote: "Formula & reasoning notes included",
+          risk: "15%",
+          riskNote: "On track · Monday digest ready"
+        },
+        languages: {
+          label: "Languages · Notion + Bot",
+          rows: [
+            { day: "Day 01", title: "Placement & Core Vocabulary", badge: "96 / 100", done: true },
+            { day: "Day 02", title: "Short Writing & Grammar Drill", badge: "92 / 100", done: true },
+            { day: "Day 03", title: "Daily Prompt Response", badge: "Today's Homework", done: false }
+          ],
+          avg: "94.0",
+          avgNote: "Grammar & phrasing tips in bot",
+          risk: "9%",
+          riskNote: "High consistency · active streak"
+        }
+      };
+
+      const tabs = document.querySelectorAll(".track-tab");
+      const rowsEl = document.getElementById("track-rows");
+      const labelEl = document.getElementById("track-subject-label");
+      const avgEl = document.getElementById("track-avg");
+      const avgNoteEl = document.getElementById("track-avg-note");
+      const riskEl = document.getElementById("track-risk");
+      const riskNoteEl = document.getElementById("track-risk-note");
+
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const key = tab.getAttribute("data-track");
+          const data = tracks[key];
+          if (!data) return;
+
+          tabs.forEach((t) => t.setAttribute("aria-selected", t === tab ? "true" : "false"));
+          labelEl.textContent = data.label;
+          avgEl.textContent = data.avg;
+          avgNoteEl.textContent = data.avgNote;
+          riskEl.textContent = data.risk;
+          riskNoteEl.textContent = data.riskNote;
+
+          rowsEl.innerHTML = data.rows
+            .map(
+              (r) => `
+              <div class="day-row">
+                <div><span class="d">${r.day}</span> ${r.title}</div>
+                <span class="${r.done ? "pill-done" : "pill-today"}">${r.badge}</span>
+              </div>
+            `
+            )
+            .join("");
+        });
+      });
+
+      const botReplies = {
+        plan: {
+          title: "My Study Plan",
+          text: "Opens your 30-day Notion syllabus split into weekly milestones and daily practice tasks."
+        },
+        today: {
+          title: "Today's Homework",
+          text: "Sends your pre-filled homework form link for the current day so you can submit answers in seconds."
+        },
+        progress: {
+          title: "My Progress",
+          text: "Shows completed assignments, average GPT-4o score (0–100), and current weekly pace."
+        },
+        history: {
+          title: "Homework History",
+          text: "Lists past submissions with scores and GPT-4o feedback notes for quick review."
+        }
+      };
+
+      const pills = document.querySelectorAll(".menu-pill");
+      const replyBox = document.getElementById("bot-reply-box");
+
+      pills.forEach((pill) => {
+        pill.addEventListener("click", () => {
+          const cmd = pill.getAttribute("data-cmd");
+          const item = botReplies[cmd];
+          if (!item) return;
+
+          pills.forEach((p) => p.classList.toggle("active", p === pill));
+          replyBox.innerHTML = `<strong>${item.title}</strong>${item.text}`;
+        });
+      });
+
+      const sections = document.querySelectorAll("main section[id]");
+      const navLinks = document.querySelectorAll(".nav-links a");
+
+      window.addEventListener(
+        "scroll",
+        () => {
+          let current = "";
+          sections.forEach((sec) => {
+            const top = sec.offsetTop - 130;
+            if (window.scrollY >= top) {
+              current = "#" + sec.getAttribute("id");
+            }
+          });
+          navLinks.forEach((link) => {
+            link.classList.toggle("active", link.getAttribute("href") === current);
+          });
+        },
+        { passive: true }
+      );
+    })();
+  </script>
+</body>
+</html>
